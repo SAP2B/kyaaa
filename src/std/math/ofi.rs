@@ -1,13 +1,14 @@
+use super::prelude::*;
+use crate::macros::prelude::*;
 use crate::page;
-use crate::types::prelude::*;
 
 page!(
     align(64) struct BookTop {
-        bid_price: Q64,
-        bid_qty: Q64,
-        ask_price: Q64,
-        ask_qty: Q64,
-        title: Str<32>,
+        bid_price: UQ64,
+        bid_qty: UQ64,
+        ask_price: UQ64,
+        ask_qty: UQ64,
+        title: Str32<32>,
     }
 );
 

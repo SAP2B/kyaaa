@@ -1,41 +1,41 @@
-use crate::types::prelude::*;
+use crate::macros::prelude::*;
 use crate::{page, sbook};
 
 page!(
     align(16) struct Token8 {
-        text: Str<15>,
+        text: Str1<15>,
         len: u8,
     }
 
     align(32) struct Token16 {
-        text: Str<31>,
+        text: Str1<31>,
         len: u8,
     }
 
     align(64) struct Token32 {
-        text: Str<63>,
+        text: Str1<63>,
         len: u8,
     }
 );
 
 sbook!(
     pub Tu8Book: u8 => Token8 {
-        hello = Token8 { text: Str::from_str("hello "), len: 6 },
-        world = Token8 { text: Str::from_str("world "), len: 6 },
+        hello = Token8 { text: Str1::from_str("hello "), len: 6 },
+        world = Token8 { text: Str1::from_str("world "), len: 6 },
     }
 );
 
 sbook!(
     pub Tu16Book: u16 => Token16 {
-        rust = Token16 { text: Str::from_str("rust programming "), len: 17 },
-        wasm = Token16 { text: Str::from_str("wasm target "), len: 12 },
+        rust = Token16 { text: Str1::from_str("rust programming "), len: 17 },
+        wasm = Token16 { text: Str1::from_str("wasm target "), len: 12 },
     }
 );
 
 sbook!(
     pub Tu24Book: u32 => Token32 {
-        kyaaa = Token32 { text: Str::from_str("kyaaa high frequency engine "), len: 27 },
-        monster = Token32 { text: Str::from_str("monster distributed runtime "), len: 28 },
+        kyaaa = Token32 { text: Str1::from_str("kyaaa high frequency engine "), len: 27 },
+        monster = Token32 { text: Str1::from_str("monster distributed runtime "), len: 28 },
     }
 );
 

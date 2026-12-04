@@ -13,17 +13,17 @@ kmain!(
 
     fn kmain(_sp: *const usize) -> i32 {
         clock!({
-            let p1 = Q64::<8>::parse_ascii(b"");
-            let p2 = Q64::<8>::parse_ascii(b"123.abc");
-            let p3 = Q64::<8>::parse_ascii(b"42");
-            let p4 = Q64::<8>::parse_ascii(b"0.00000001");
+            let p1 = UQ64::<8>::parse_ascii(b"");
+            let p2 = UQ64::<8>::parse_ascii(b"123.abc");
+            let p3 = UQ64::<8>::parse_ascii(b"42");
+            let p4 = UQ64::<8>::parse_ascii(b"0.00000001");
 
             let ip1 = IQ64::<8>::parse_ascii(b"-10");
             let ip2 = IQ64::<8>::parse_ascii(b"+10");
             let ip3 = IQ64::<8>::parse_ascii(b"-abc");
 
-            let a = Q64::<8>::from_integer(10);
-            let b = Q64::<8>::parse_ascii(b"2.5");
+            let a = UQ64::<8>::from_integer(10);
+            let b = UQ64::<8>::parse_ascii(b"2.5");
 
             let res_add = a + b;
             let res_sub = a - b;

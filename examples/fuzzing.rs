@@ -15,9 +15,9 @@ page!(
     align(2)  struct A04 { sport: u16, dport: u16, len: u16, checksum: u16 }
     align(8)  struct A05 { id: u64, ts: u64, state: u32, flags: u32 }
     align(8)  struct A06 { price: u64, volume: u64, ts: u64 }
-    align(8)  struct A07 { id: u64, price: u64, qty: u64, side: Str<8> }
+    align(8)  struct A07 { id: u64, price: u64, qty: u64, side: Str1<8> }
     align(8)  struct A08 { order_id: u64, price: u64, qty: u64, ts: u64 }
-    align(8)  struct A09 { order_id: u64, reason: Str<8> }
+    align(8)  struct A09 { order_id: u64, reason: Str1<8> }
     align(8)  struct A10 { bid: u64, ask: u64, bid_sz: u64, ask_sz: u64 }
     align(8)  struct A11 { sym_id: u32, qty: i32, avg_px: u64, pnl: i64 }
     align(8)  struct A12 { id: u64, limit: u64 }
@@ -28,7 +28,7 @@ page!(
     align(4)  struct A17 { x: i32, y: i32, vx: i32, vy: i32, owner: u32 }
     align(4)  struct A18 { id: u32, cooldown: u32, mana: u32 }
     align(4)  struct A19 { id: u32, state: u8, progress: u8, reserved: [u8; 2] }
-    align(8)  struct A20 { sender: u32, len: u16, kind: u8, reserved: u8, text: Str<56> }
+    align(8)  struct A20 { sender: u32, len: u16, kind: u8, reserved: u8, text: Str1<56> }
     align(8)  struct A21 { owner: u32, slots: u32, used: u32, cap: u32 }
     align(4)  struct A22 { x: i32, y: i32 }
     align(4)  struct A23 { x: i32, y: i32, z: i32 }
@@ -42,11 +42,11 @@ page!(
     align(4)  struct A31 { fd: u32, family: u16, sock_type: u16, proto: u16, reserved: u16, timeout: u32 }
     align(8)  struct A32 { fd: u32, flags: u32, mode: u16, pad: u16, pad2: u32, offset: u64 }
     align(8)  struct A33 { base: u64, size: u64, prot: u32, flags: u32 }
-    align(4)  struct A34 { id: u32, name: Str<28> }
-    align(4)  struct A35 { id: u16, len: u16, text: Str<60> }
-    align(1)  struct A36 { n: Str<64> }
-    align(1)  struct A37 { n: Str<16> }
-    align(1)  struct A38 { n: Str<48> }
+    align(4)  struct A34 { id: u32, name: Str1<28> }
+    align(4)  struct A35 { id: u16, len: u16, text: Str1<60> }
+    align(1)  struct A36 { n: Str1<64> }
+    align(1)  struct A37 { n: Str1<16> }
+    align(1)  struct A38 { n: Str1<48> }
     align(1)  struct A39 { v: u8 }
     align(2)  struct A40 { v: u16 }
     align(4)  struct A41 { v: u32 }
@@ -72,9 +72,9 @@ kmain!(
             a04: A04 = A04 { sport: 0, dport: 0, len: 0, checksum: 0 },
             a05: A05 = A05 { id: 0, ts: 0, state: 0, flags: 0 },
             a06: A06 = A06 { price: 0, volume: 0, ts: 0 },
-            a07: A07 = A07 { id: 0, price: 0, qty: 0, side: Str::from_str("BUY") },
+            a07: A07 = A07 { id: 0, price: 0, qty: 0, side: Str1::from_str("BUY") },
             a08: A08 = A08 { order_id: 0, price: 0, qty: 0, ts: 0 },
-            a09: A09 = A09 { order_id: 0, reason: Str::from_str("NONE") },
+            a09: A09 = A09 { order_id: 0, reason: Str1::from_str("NONE") },
             a10: A10 = A10 { bid: 0, ask: 0, bid_sz: 0, ask_sz: 0 },
             a11: A11 = A11 { sym_id: 0, qty: 0, avg_px: 0, pnl: 0 },
             a12: A12 = A12 { id: 0, limit: 0 },
@@ -85,7 +85,7 @@ kmain!(
             a17: A17 = A17 { x: 0, y: 0, vx: 0, vy: 0, owner: 0 },
             a18: A18 = A18 { id: 0, cooldown: 0, mana: 0 },
             a19: A19 = A19 { id: 0, state: 0, progress: 0, reserved: [0; 2] },
-            a20: A20 = A20 { sender: 0, len: 0, kind: 0, reserved: 0, text: Str::from_str("") },
+            a20: A20 = A20 { sender: 0, len: 0, kind: 0, reserved: 0, text: Str1::from_str("") },
             a21: A21 = A21 { owner: 0, slots: 0, used: 0, cap: 0 },
             a22: A22 = A22 { x: 0, y: 0 },
             a23: A23 = A23 { x: 0, y: 0, z: 0 },
@@ -99,11 +99,11 @@ kmain!(
             a31: A31 = A31 { fd: 0, family: 0, sock_type: 0, proto: 0, reserved: 0, timeout: 0 },
             a32: A32 = A32 { fd: 0, flags: 0, mode: 0, pad: 0, pad2: 0, offset: 0 },
             a33: A33 = A33 { base: 0, size: 0, prot: 0, flags: 0 },
-            a34: A34 = A34 { id: 0, name: Str::from_str("") },
-            a35: A35 = A35 { id: 0, len: 0, text: Str::from_str("") },
-            a36: A36 = A36 { n: Str::from_str("") },
-            a37: A37 = A37 { n: Str::from_str("") },
-            a38: A38 = A38 { n: Str::from_str("") },
+            a34: A34 = A34 { id: 0, name: Str1::from_str("") },
+            a35: A35 = A35 { id: 0, len: 0, text: Str1::from_str("") },
+            a36: A36 = A36 { n: Str1::from_str("") },
+            a37: A37 = A37 { n: Str1::from_str("") },
+            a38: A38 = A38 { n: Str1::from_str("") },
             a39: A39 = A39 { v: 0 },
             a40: A40 = A40 { v: 0 },
             a41: A41 = A41 { v: 0 },

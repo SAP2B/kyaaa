@@ -50,8 +50,8 @@ macro_rules! page {
 
                 $(
                     #[inline(always)]
-                    pub fn $field_name<V: $crate::types::contracts::Assign<$field_type>>(&mut self, new: V) -> &mut Self {
-                        $crate::types::contracts::Assign::assign_to(new, &mut self.$field_name);
+                    pub fn $field_name<V: $crate::contracts::Assign<$field_type>>(&mut self, new: V) -> &mut Self {
+                        $crate::contracts::Assign::assign_to(new, &mut self.$field_name);
                         self
                     }
                 )*

@@ -26,9 +26,9 @@ fn verify_q64_mul() {
     let rb: u16 = kani::any();
     kani::assume(ra < 10_000);
     kani::assume(rb < 10_000);
-    let a = Q64::<8>::from_raw(ra as u64);
-    let b = Q64::<8>::from_raw(rb as u64);
-    let expected = ((ra as u128 * rb as u128) / (Q64::<8>::SCALE as u128)) as u64;
+    let a = UQ64::<8>::from_raw(ra as u64);
+    let b = UQ64::<8>::from_raw(rb as u64);
+    let expected = ((ra as u128 * rb as u128) / (UQ64::<8>::SCALE as u128)) as u64;
     assert_eq!((a * b).to_raw(), expected);
 }
 
@@ -38,8 +38,8 @@ fn verify_q64_commutativity() {
     let rb: u16 = kani::any();
     kani::assume(ra < 10_000);
     kani::assume(rb < 10_000);
-    let a = Q64::<8>::from_raw(ra as u64);
-    let b = Q64::<8>::from_raw(rb as u64);
+    let a = UQ64::<8>::from_raw(ra as u64);
+    let b = UQ64::<8>::from_raw(rb as u64);
     assert_eq!((a + b).to_raw(), (b + a).to_raw());
     assert_eq!((a * b).to_raw(), (b * a).to_raw());
 }

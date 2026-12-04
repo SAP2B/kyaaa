@@ -23,18 +23,18 @@ fn verify_ofi_commutativity_and_bounds() {
     kani::assume(naq_raw < 100_000);
 
     let prev = BookTop {
-        bid_price: Q64::<8>::from_raw(bp_raw as u64),
-        bid_qty: Q64::<8>::from_raw(bq_raw as u64),
-        ask_price: Q64::<8>::from_raw(ap_raw as u64),
-        ask_qty: Q64::<8>::from_raw(aq_raw as u64),
+        bid_price: UQ64::<8>::from_raw(bp_raw as u64),
+        bid_qty: UQ64::<8>::from_raw(bq_raw as u64),
+        ask_price: UQ64::<8>::from_raw(ap_raw as u64),
+        ask_qty: UQ64::<8>::from_raw(aq_raw as u64),
         title: Str::from_str("BTC/USDT"),
     };
 
     let curr = BookTop {
-        bid_price: Q64::<8>::from_raw(nbp_raw as u64),
-        bid_qty: Q64::<8>::from_raw(nbq_raw as u64),
-        ask_price: Q64::<8>::from_raw(nap_raw as u64),
-        ask_qty: Q64::<8>::from_raw(naq_raw as u64),
+        bid_price: UQ64::<8>::from_raw(nbp_raw as u64),
+        bid_qty: UQ64::<8>::from_raw(nbq_raw as u64),
+        ask_price: UQ64::<8>::from_raw(nap_raw as u64),
+        ask_qty: UQ64::<8>::from_raw(naq_raw as u64),
         title: Str::from_str("BTC/USDT"),
     };
 
@@ -56,10 +56,10 @@ fn verify_ofi_identity() {
     kani::assume(aq_raw < 100_000);
 
     let book = BookTop {
-        bid_price: Q64::<8>::from_raw(bp_raw as u64),
-        bid_qty: Q64::<8>::from_raw(bq_raw as u64),
-        ask_price: Q64::<8>::from_raw(ap_raw as u64),
-        ask_qty: Q64::<8>::from_raw(aq_raw as u64),
+        bid_price: UQ64::<8>::from_raw(bp_raw as u64),
+        bid_qty: UQ64::<8>::from_raw(bq_raw as u64),
+        ask_price: UQ64::<8>::from_raw(ap_raw as u64),
+        ask_qty: UQ64::<8>::from_raw(aq_raw as u64),
         title: Str::from_str("BTC/USDT"),
     };
 

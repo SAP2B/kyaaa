@@ -6,22 +6,22 @@ use core::sync::atomic::{AtomicUsize, Ordering};
 pub struct CacheAligned<T>(pub T);
 
 #[repr(C)]
-pub struct Ring<T: Copy, const N: usize> {
+pub struct Spsc<T: Copy, const N: usize> {
     pub head: CacheAligned<AtomicUsize>,
     pub tail: CacheAligned<AtomicUsize>,
     pub data: [UnsafeCell<MaybeUninit<T>>; N],
 }
 
-unsafe impl<T: Copy + Send, const N: usize> Sync for Ring<T, N> {}
+unsafe impl<T: Copy + Send, const N: usize> Sync for Spsc<T, N> {}
 
-impl<T: Copy, const N: usize> Default for Ring<T, N> {
+impl<T: Copy, const N: usize> Default for Spsc<T, N> {
     #[inline(always)]
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl<T: Copy, const N: usize> Ring<T, N> {
+impl<T: Copy, const N: usize> Spsc<T, N> {
     pub const MASK: usize = N - 1;
 
     #[inline(always)]
@@ -55,7 +55,7 @@ impl<T: Copy, const N: usize> Ring<T, N> {
 #[repr(C)]
 #[repr(align(64))]
 pub struct Producer<'a, T: Copy, const N: usize> {
-    ring: &'a Ring<T, N>,
+    ring: &'a Spsc<T, N>,
     cached_head: usize,
     local_tail: usize,
 }
@@ -75,7 +75,7 @@ impl<'a, T: Copy, const N: usize> Producer<'a, T, N> {
             let slot = &mut *self
                 .ring
                 .data
-                .get_unchecked(tail & Ring::<T, N>::MASK)
+                .get_unchecked(tail & Spsc::<T, N>::MASK)
                 .get();
             Some(slot)
         }
@@ -97,34 +97,100 @@ impl<'a, T: Copy, const N: usize> Producer<'a, T, N> {
             false
         }
     }
-
-    #[inline(always)]
-    pub fn spin<F: FnOnce(&mut MaybeUninit<T>)>(&mut self, f: F) {
-        loop {
-            if let Some(slot) = self.reserve() {
-                f(slot);
-                self.commit();
-                break;
-            }
-            core::hint::spin_loop();
-        }
-    }
 }
 
 #[repr(C)]
 #[repr(align(64))]
 pub struct Consumer<'a, T: Copy, const N: usize> {
-    ring: &'a Ring<T, N>,
+    ring: &'a Spsc<T, N>,
     cached_tail: usize,
     local_head: usize,
     last_published_head: usize,
 }
 
-impl<'a, const N: usize> Consumer<'a, (u8, u8), N> {
+impl<'a, T: Copy, const N: usize> Drop for Consumer<'a, T, N> {
     #[inline(always)]
-    pub fn update<F: FnOnce(u8, u8)>(&mut self, f: F) -> bool {
-        self.eat(|&(id, action)| f(id, action))
+    fn drop(&mut self) {
+        if self.local_head != self.last_published_head {
+            self.ring.head.0.store(self.local_head, Ordering::Release);
+            self.last_published_head = self.local_head;
+        }
     }
+}
+
+macro_rules! impl_consumer_tuples {
+    (@pair $A:ty, $B:ty) => {
+        impl<'a, const N: usize> Consumer<'a, ($A, $B), N> {
+            #[inline(always)]
+            pub fn update<F: FnOnce($A, $B)>(&mut self, f: F) -> bool {
+                self.eat(|&(a, b)| f(a, b))
+            }
+        }
+    };
+
+    (@triple $A:ty, $B:ty, $C:ty) => {
+        impl<'a, const N: usize> Consumer<'a, ($A, $B, $C), N> {
+            #[inline(always)]
+            pub fn update<F: FnOnce($A, $B, $C)>(&mut self, f: F) -> bool {
+                self.eat(|&(a, b, c)| f(a, b, c))
+            }
+        }
+    };
+
+    (@quad $A:ty, $B:ty, $C:ty, $D:ty) => {
+        impl<'a, const N: usize> Consumer<'a, ($A, $B, $C, $D), N> {
+            #[inline(always)]
+            pub fn update<F: FnOnce($A, $B, $C, $D)>(&mut self, f: F) -> bool {
+                self.eat(|&(a, b, c, d)| f(a, b, c, d))
+            }
+        }
+    };
+
+    (@for_y $X:ty, [ $($Y:ty),* ]) => {
+        $( impl_consumer_tuples!(@pair $X, $Y); )*
+    };
+
+    (@gen2 [ $($X:ty),* ], $ALL:tt) => {
+        $( impl_consumer_tuples!(@for_y $X, $ALL); )*
+    };
+
+    (@for_z3 $X:ty, $Y:ty, [ $($Z:ty),* ]) => {
+        $( impl_consumer_tuples!(@triple $X, $Y, $Z); )*
+    };
+
+    (@for_y3 $X:ty, [ $($Y:ty),* ], $ALL:tt) => {
+        $( impl_consumer_tuples!(@for_z3 $X, $Y, $ALL); )*
+    };
+
+    (@gen3 [ $($X:ty),* ], $ALL:tt) => {
+        $( impl_consumer_tuples!(@for_y3 $X, $ALL, $ALL); )*
+    };
+
+    (@for_z4 $W:ty, $X:ty, $Y:ty, [ $($Z:ty),* ]) => {
+        $( impl_consumer_tuples!(@quad $W, $X, $Y, $Z); )*
+    };
+
+    (@for_y4 $W:ty, $X:ty, [ $($Y:ty),* ], $ALL:tt) => {
+        $( impl_consumer_tuples!(@for_z4 $W, $X, $Y, $ALL); )*
+    };
+
+    (@for_x4 $W:ty, [ $($X:ty),* ], $ALL:tt) => {
+        $( impl_consumer_tuples!(@for_y4 $W, $X, $ALL, $ALL); )*
+    };
+
+    (@gen4 [ $($W:ty),* ], $ALL:tt) => {
+        $( impl_consumer_tuples!(@for_x4 $W, $ALL, $ALL); )*
+    };
+
+    (types [ $($T:ty),+ $(,)? ]) => {
+        impl_consumer_tuples!(@gen2 [ $($T),+ ], [ $($T),+ ]);
+        impl_consumer_tuples!(@gen3 [ $($T),+ ], [ $($T),+ ]);
+        impl_consumer_tuples!(@gen4 [ $($T),+ ], [ $($T),+ ]);
+    };
+}
+
+impl_consumer_tuples! {
+    types [u8, u16, u32, u64]
 }
 
 impl<'a, T: Copy, const N: usize> Consumer<'a, T, N> {
@@ -142,7 +208,7 @@ impl<'a, T: Copy, const N: usize> Consumer<'a, T, N> {
             let src = self
                 .ring
                 .data
-                .get_unchecked(head & Ring::<T, N>::MASK)
+                .get_unchecked(head & Spsc::<T, N>::MASK)
                 .get()
                 .cast::<T>();
             Some(&*src)
@@ -157,29 +223,6 @@ impl<'a, T: Copy, const N: usize> Consumer<'a, T, N> {
         if next_head.wrapping_sub(self.last_published_head) >= (N / 4).max(1) {
             self.ring.head.0.store(next_head, Ordering::Release);
             self.last_published_head = next_head;
-        }
-    }
-
-    #[inline(always)]
-    pub fn pop(&mut self) -> Option<T> {
-        let head = self.local_head;
-        if head == self.cached_tail {
-            self.cached_tail = self.ring.tail.0.load(Ordering::Acquire);
-            if head == self.cached_tail {
-                return None;
-            }
-        }
-
-        unsafe {
-            let ptr = self
-                .ring
-                .data
-                .get_unchecked(head & Ring::<T, N>::MASK)
-                .get()
-                .cast::<T>();
-            let val = *ptr;
-            self.advance();
-            Some(val)
         }
     }
 

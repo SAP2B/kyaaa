@@ -41,7 +41,7 @@ dbook!(
     }
 );
 
-static GAME_RING: Ring<u8, 256> = Ring::new();
+static GAME_RING: Spsc<u8, 256> = Spsc::new();
 
 kmain!(
     align(64);

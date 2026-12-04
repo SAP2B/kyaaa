@@ -11,11 +11,11 @@ fn black_box<T>(dummy: T) -> T {
 dbook!(
     pub MarketState {
         btcusdt: BookTop = BookTop {
-            bid_price: Q64::from_raw(0),
-            bid_qty: Q64::from_raw(0),
-            ask_price: Q64::from_raw(0),
-            ask_qty: Q64::from_raw(0),
-            title: Str::from_str("BTC/USDT")
+            bid_price: UQ64::from_raw(0),
+            bid_qty: UQ64::from_raw(0),
+            ask_price: UQ64::from_raw(0),
+            ask_qty: UQ64::from_raw(0),
+            title: Str32::from_str("BTC/USDT")
         }
     }
 );
@@ -26,11 +26,11 @@ kmain!(
     fn kmain(_sp: *const usize) -> i32 {
         clock!({
             let new_tick = BookTop {
-                bid_price: Q64::from_raw(5000050000000),
-                bid_qty: Q64::from_raw(200000000),
-                ask_price: Q64::from_raw(5000100000000),
-                ask_qty: Q64::from_raw(100000000),
-                title: Str::from_str("BTC/USDT")
+                bid_price: UQ64::from_raw(5000050000000),
+                bid_qty: UQ64::from_raw(200000000),
+                ask_price: UQ64::from_raw(5000100000000),
+                ask_qty: UQ64::from_raw(100000000),
+                title: Str32::from_str("BTC/USDT")
             };
 
             let prev_snapshot = MarketState.btcusdt().get();

@@ -1,14 +1,13 @@
 #![no_std]
 #![no_main]
 
+pub mod contracts;
 pub mod macros;
-pub mod math;
 pub mod std;
-pub mod types;
 
 pub mod prelude {
-    pub use crate::math::prelude::*;
+    pub use crate::contracts::*;
+    pub use crate::macros::prelude::*;
     pub use crate::std::prelude::*;
-    pub use crate::types::prelude::*;
-    pub use crate::*;
+    pub use crate::{clock, dbook, kmain, page, sbook};
 }

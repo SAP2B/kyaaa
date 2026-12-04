@@ -14,12 +14,12 @@ page!(
         volume: u64,
         timestamp: u64,
         id: u8,
-        symbol: Str<39>,
+        symbol: Str1<39>,
     }
 
     align(64) struct OrderStatus {
         id: u8,
-        order_id: Str<63>,
+        order_id: Str1<63>,
         status: Str<64>,
     }
 );
@@ -28,20 +28,20 @@ dbook!(
     pub HFT_BOOK {
         best_bid: MarketTick = MarketTick {
             id: 1,
-            symbol: Str::from_str("BTCUSDT"),
+            symbol: Str1::from_str("BTCUSDT"),
             price: 9500000,
             volume: 100,
             timestamp: 0,
         },
         execution: OrderStatus = OrderStatus {
             id: 2,
-            order_id: Str::from_str("ORD-INIT"),
+            order_id: Str1::from_str("ORD-INIT"),
             status: Str::from_str("IDLE"),
         },
     }
 );
 
-static TICK_RING: Ring<u8, 256> = Ring::new();
+static TICK_RING: Spsc<u8, 256> = Spsc::new();
 
 kmain!(
     align(64);
@@ -51,14 +51,14 @@ kmain!(
             let feed = dbook!(
                 tick: MarketTick = MarketTick {
                     id: 1,
-                    symbol: Str::from_str("BTCUSDT"),
+                    symbol: Str1::from_str("BTCUSDT"),
                     price: 9501500,
                     volume: 250,
                     timestamp: 1776512345,
                 },
                 order: OrderStatus = OrderStatus {
                     id: 2,
-                    order_id: Str::from_str("ORD-77788"),
+                    order_id: Str1::from_str("ORD-77788"),
                     status: Str::from_str("MATCHED"),
                 }
             );
@@ -68,9 +68,7 @@ kmain!(
 
             let (mut producer, mut consumer) = TICK_RING.split();
 
-            producer.spin(|slot| {
-                slot.write(feed.tick().id());
-            });
+             producer.push(feed.tick().id());
 
             consumer.eat(|&received_id| {
                 if received_id == 1 {
