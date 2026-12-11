@@ -1,6 +1,4 @@
-pub mod book;
-pub mod clock;
+pub mod dbook;
 pub mod kmain;
 pub mod page;
-pub mod prelude;
-pub mod str;
+pub mod sbook;

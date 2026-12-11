@@ -259,7 +259,7 @@ dependencies = [
 
 [[package]]
 name = "kyaaa"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "criterion",
 ]
@@ -269,13 +269,6 @@ name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
-
-[[package]]
-name = "math_proof"
-version = "0.1.0"
-dependencies = [
- "kyaaa",
-]
 
 [[package]]
 name = "memchr"
@@ -637,6 +630,9 @@ dependencies = [
 [[package]]
 name = "xtask"
 version = "0.0.1"
+dependencies = [
+ "kyaaa",
+]
 
 [[package]]
 name = "zerocopy"

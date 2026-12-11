@@ -11,3 +11,6 @@ rustflags = [
     "-C", "force-frame-pointers=off",
     #"-C", "target-feature=+sse,+sse2,+avx,+avx2"
 ]
+
+[alias]
+xtask = "run --package xtask --"

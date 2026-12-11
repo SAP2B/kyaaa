@@ -1,0 +1,14 @@
+b_zero="\x00"
+b_one="\x01"
+b_pow2_64="\x40"
+b_pow2_128="\x80"
+b_max="\xff"
+
+w_zero="\x00\x00"
+w_pow2_le="\x00\x01"
+w_pow2_be="\x01\x00"
+w_max="\xff\xff"
+
+dw_zero="\x00\x00\x00\x00"
+dw_4k_le="\x00\x10\x00\x00"
+dw_max="\xff\xff\xff\xff"
